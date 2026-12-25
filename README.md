@@ -47,7 +47,16 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes the original, as Vapor 4 does, the root package names both forks as above and also sets mirrors, and SwiftPM fetches the forks in their place. SwiftPM reads the address with `.git` at its end as another one; these lines cover both:
+
+```sh
+swift package config set-mirror --original https://github.com/vapor/console-kit --mirror https://github.com/rule-forks/vapor-console-kit
+swift package config set-mirror --original https://github.com/vapor/console-kit.git --mirror https://github.com/rule-forks/vapor-console-kit
+swift package config set-mirror --original https://github.com/apple/swift-log --mirror https://github.com/rule-forks/apple-swift-log
+swift package config set-mirror --original https://github.com/apple/swift-log.git --mirror https://github.com/rule-forks/apple-swift-log
+```
+
+An app of Vapor 4.122.4 with a command of its own proved these lines on Linux with Swift 6.4.4 on 25 December 2026: it builds, runs its command and serves.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27, and not for Windows, Android, Musl or WebAssembly, which console-kit has code for. No rule.codes package depends on this one.
 
