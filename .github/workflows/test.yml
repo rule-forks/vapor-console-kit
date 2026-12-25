@@ -14,25 +14,9 @@ jobs:
       contents: read
     uses: vapor/ci/.github/workflows/run-unit-tests.yml@main
     with:
-      with_release_mode_testing: true
-      with_windows: true
-      with_musl: true
-      with_android: true
-      with_wasm: true
-      with_linting: true
-      enable_all_traits: true
+       with_windows: true
+       with_musl: true
     secrets: inherit
-    
-  package-traits:
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    container: swift:noble
-    steps:
-      - name: Check out ConsoleKit
-        uses: actions/checkout@v7
-      - name: Run tests with traits disabled
-        run: swift test --disable-default-traits
 
   submit-dependencies:
     permissions:
@@ -41,20 +25,15 @@ jobs:
     uses: vapor/ci/.github/workflows/submit-deps.yml@main
     secrets: inherit
 
-  foundation-linking:
-    uses: vapor/ci/.github/workflows/check-foundation-linking.yml@main
+  integration-check:
     permissions:
       contents: read
-    with:
-      swift_image: swift:6.3-noble
-
-  # integration-check:
-  #   runs-on: ubuntu-latest
-  #   container: swift:noble
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #       with: { path: console-kit }
-  #     - uses: actions/checkout@v7
-  #       with: { repository: 'vapor/vapor', path: vapor }
-  #     - run: swift package --package-path vapor edit console-kit --path console-kit
-  #     - run: swift test --package-path vapor
+    runs-on: ubuntu-latest
+    container: swift:noble
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: console-kit }
+      - uses: actions/checkout@v7
+        with: { repository: 'vapor/vapor', ref: 'vapor4', path: vapor }
+      - run: swift package --package-path vapor edit console-kit --path console-kit
+      - run: swift test --package-path vapor

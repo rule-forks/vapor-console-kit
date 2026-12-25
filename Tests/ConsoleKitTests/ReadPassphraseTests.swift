@@ -1,5 +1,5 @@
 #if (os(Linux) || os(Android)) || (os(macOS) && DEBUG)
-@testable import ConsoleKit
+@testable import ConsoleKitTerminal
 import Testing
 
 #if canImport(Darwin)
@@ -17,25 +17,25 @@ import Musl
 struct ReadPassphraseTests {
     private func handler(of sa: sigaction) -> UInt {
         #if canImport(Darwin)
-        return unsafe unsafeBitCast(sa.__sigaction_u.__sa_handler, to: UInt.self)
+        return unsafeBitCast(sa.__sigaction_u.__sa_handler, to: UInt.self)
         #elseif canImport(Glibc)
-        return unsafe unsafeBitCast(sa.__sigaction_handler.sa_handler, to: UInt.self)
+        return unsafeBitCast(sa.__sigaction_handler.sa_handler, to: UInt.self)
         #elseif canImport(Musl)
-        return unsafe unsafeBitCast(sa.__sa_handler.sa_handler, to: UInt.self)
+        return unsafeBitCast(sa.__sa_handler.sa_handler, to: UInt.self)
         #elseif os(Android)
-        return unsafe unsafeBitCast(sa.sa_handler, to: UInt.self)
+        return unsafeBitCast(sa.sa_handler, to: UInt.self)
         #endif
     }
 
     private func currentHandler(_ signo: Int32) -> UInt {
         var sa = sigaction()
-        unsafe sigaction(signo, nil, &sa)
+        sigaction(signo, nil, &sa)
         return self.handler(of: sa)
     }
 
     private func makeRecoveryHandler() -> sigaction {
         var sa = sigaction()
-        unsafe sigemptyset(&sa.sa_mask)
+        sigemptyset(&sa.sa_mask)
         sa.sa_flags = 0
         #if canImport(Darwin)
         sa.__sigaction_u = .init(__sa_handler: { _ in })
