@@ -1,4 +1,9 @@
 import ConsoleKit
+import Foundation
+
+let folder = NSTemporaryDirectory() + "same-input-files"
+try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+guard FileManager.default.changeCurrentDirectoryPath(folder) else { fatalError("No folder for the files an input writes.") }
 
 Same(
     make: Session.init,
