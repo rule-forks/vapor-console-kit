@@ -1,90 +1,83 @@
-/// Errors working with the ``ConsoleKitCommands`` module.
 public enum CommandError: Error, Equatable, CustomStringConvertible, CustomDebugStringConvertible {
     case missingCommand
-    case unknownCommand(String, available: [String])
-    case missingRequiredArgument(String)
-    case invalidArgumentType(String, type: any Any.Type)
-    case invalidOptionType(String, type: any Any.Type)
-    case unknownInput(String)
 
-    // See `Equatable.==(_:_:)`.
+    case unknownCommand(String, available: [String])
+
+    case missingRequiredArgument(String)
+
+    case invalidArgumentType(String, type: any Any.Type)
+
+    case invalidOptionType(String, type: any Any.Type)
+
+    case unknownInput(String)
+}
+
+extension CommandError {
     public static func == (lhs: CommandError, rhs: CommandError) -> Bool {
         switch (lhs, rhs) {
         case (.missingCommand, .missingCommand):
-            return true
-        case let (.unknownCommand(cmdL, availL), .unknownCommand(cmdR, availR)):
-            return cmdL == cmdR && Set(availL) == Set(availR)
-        case let (.missingRequiredArgument(argL), .missingRequiredArgument(argR)):
-            return argL == argR
-        case let (.invalidArgumentType(argL, tL), .invalidArgumentType(argR, tR)):
-            return argL == argR && tL == tR
-        case let (.invalidOptionType(optL, tL), .invalidOptionType(optR, tR)):
-            return optL == optR && tL == tR
-        case let (.unknownInput(inputL), .unknownInput(inputR)):
-            return inputL == inputR
-        default:
-            return false
-        }
-    }
-    
-    // See `CustomStringConvertible.description`.
-    public var description: String {
-        switch self {
-        case .missingCommand:
-            return "Missing command"
-        case let .unknownCommand(command, available: available):
-            guard !available.isEmpty else {
-                return "Executable doesn't take a command"
-            }
-            
-            let suggestions: [(String, Int)] = available
-                .map { ($0, $0.levenshteinDistance(to: command)) }
-                .filter { $1 < 3 }
-                .sorted { $0.1 < $1.1 }
-            
-            guard !suggestions.isEmpty else {
-                return "Unknown command `\(command)`"
-            }
-            
-            return """
-            Unknown command `\(command)`
-            
-            Did you mean this?
-            
-            \(suggestions.map { "\t\($0.0)" }.joined(separator: "\n"))
-            """
-        case let .missingRequiredArgument(argument):
-            return "Missing required argument: \(argument)"
-        case let .invalidArgumentType(argument, type: type):
-            return "Could not convert argument for `\(argument)` to \(type)"
-        case let .invalidOptionType(option, type: type):
-            return "Could not convert option for `\(option)` to \(type)"
-        case let .unknownInput(input):
-            return "Input not recognized: \(input)"
-        }
-    }
+            true
 
-    // See `CustomDebugStringConvertible.debugDescription`.
-    public var debugDescription: String {
-        switch self {
-        case .missingCommand:
-            return #".missingCommand"#
-        case let .unknownCommand(command, available: available):
-            return #".unknownCommand("\#(command)", available: \#(available))"#
-        case let .missingRequiredArgument(argument):
-            return #".missingRequiredArgument("\#(argument)")"#
-        case let .invalidArgumentType(argument, type: type):
-            return #".invalidArgumentType("\#(argument)", type: \#(type))"#
-        case let .invalidOptionType(option, type: type):
-            return #".invalidOptionType("\#(option)", type: \#(type))"#
-        case let .unknownInput(input):
-            return #".unknownInput("\#(input)")"#
+        case (.unknownCommand(let left, let leftAvailable), .unknownCommand(let right, let rightAvailable)):
+            left == right && Set(leftAvailable) == Set(rightAvailable)
+
+        case (.missingRequiredArgument(let left), .missingRequiredArgument(let right)),
+            (.unknownInput(let left), .unknownInput(let right)):
+            left == right
+
+        case (.invalidArgumentType(let left, let leftType), .invalidArgumentType(let right, let rightType)),
+            (.invalidOptionType(let left, let leftType), .invalidOptionType(let right, let rightType)):
+            left == right && leftType == rightType
+
+        default:
+            false
         }
     }
 }
 
-@available(*, deprecated, message: "Subsumed by `CommandError`")
-public struct ConsoleError: Error {
-    public let identifier: String
-    public let reason: String
+extension CommandError {
+    public var description: String {
+        switch self {
+        case .missingCommand:
+            return "Missing command"
+
+        case .unknownCommand(_, let available) where available.isEmpty:
+            return "Executable doesn't take a command"
+
+        case .unknownCommand(let command, let available):
+            let suggestions =
+                available
+                .map { (name: $0, distance: $0.levenshteinDistance(to: command)) }
+                .filter { $0.distance < 3 }
+                .sorted { $0.distance < $1.distance }
+                .map { "\n\t" + $0.name }
+            guard !suggestions.isEmpty else { return "Unknown command `\(command)`" }
+            return "Unknown command `\(command)`\n\nDid you mean this?\n\(suggestions.joined())"
+
+        case .missingRequiredArgument(let argument):
+            return "Missing required argument: \(argument)"
+
+        case .invalidArgumentType(let argument, let type):
+            return "Could not convert argument for `\(argument)` to \(type)"
+
+        case .invalidOptionType(let option, let type):
+            return "Could not convert option for `\(option)` to \(type)"
+
+        case .unknownInput(let input):
+            return "Input not recognized: \(input)"
+        }
+    }
+}
+
+extension CommandError {
+    public var debugDescription: String {
+        switch self {
+        case .missingCommand: ".missingCommand"
+        case .unknownCommand(let command, let available): #".unknownCommand("\#(command)", available: \#(available))"#
+        case .missingRequiredArgument(let argument): #".missingRequiredArgument("\#(argument)")"#
+        case .invalidArgumentType(let argument, let type): #".invalidArgumentType("\#(argument)", type: \#(type))"#
+        case .invalidOptionType(let option, let type): #".invalidOptionType("\#(option)", type: \#(type))"#
+        case .unknownInput(let input): #".unknownInput("\#(input)")"#
+        }
+    }
 }

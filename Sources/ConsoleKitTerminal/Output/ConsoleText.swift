@@ -1,137 +1,94 @@
-extension String {
-    /// Converts this `String` to `ConsoleText`.
-    ///
-    ///     console.output("Hello, " + "world!".consoleText(color: .green))
-    ///
-    /// See `ConsoleStyle` for more information.
-    public func consoleText(_ style: ConsoleStyle = .plain) -> ConsoleText {
-        return [ConsoleTextFragment(string: self, style: style)]
-    }
-
-    /// Converts this `String` to `ConsoleText`.
-    ///
-    ///     console.output("Hello, " + "world!".consoleText(color: .green))
-    ///
-    /// See `ConsoleStyle` for more information.
-    public func consoleText(color: ConsoleColor? = nil, background: ConsoleColor? = nil, isBold: Bool = false) -> ConsoleText {
-        let style = ConsoleStyle(color: color, background: background, isBold: isBold)
-        return consoleText(style)
-    }
-}
-
-/// A collection of `ConsoleTextFragment`s. Represents stylized text that can be outputted
-/// to a `Console`.
-///
-///     let text: ConsoleText = "Hello, " + "world".consoleText(color: .green)
-///
-/// See `Console.output(_:newLine:)` for more information.
-public struct ConsoleText: RandomAccessCollection, ExpressibleByArrayLiteral, ExpressibleByStringLiteral, CustomStringConvertible, Sendable {
-    /// See `Collection`.
-    public var startIndex: Int {
-        return fragments.startIndex
-    }
-
-    /// See `Collection`.
-    public var endIndex: Int {
-        return fragments.endIndex
-    }
-
-    /// See `Collection`.
-    public func index(after i: Int) -> Int {
-        return i + 1
-    }
-
-    /// See `CustomStringConvertible`.
-    public var description: String {
-        return fragments.map { $0.string }.joined()
-    }
-
-    /// See `ExpressibleByArrayLiteral`.
-    public init(arrayLiteral elements: ConsoleTextFragment...) {
-        self.fragments = elements
-    }
-
-
-    /// See `ExpressibleByStringLiteral`.
-    public init(stringLiteral string: String) {
-        if string.count > 0 {
-            self.fragments = [.init(string: string)]
-        } else {
-            self.fragments = []
-        }
-    }
-
-    /// One or more `ConsoleTextFragment`s making up this `ConsoleText.
+public struct ConsoleText: Sendable {
     public var fragments: [ConsoleTextFragment]
 
-    /// Creates a new `ConsoleText`.
     public init(fragments: [ConsoleTextFragment]) {
         self.fragments = fragments
     }
+}
 
-    /// See `Collection`.
-    public subscript(position: Int) -> ConsoleTextFragment {
-        return fragments[position]
-    }
-
-    /// `\n` character with plain styling.
+extension ConsoleText {
     public static let newLine: ConsoleText = "\n"
 }
 
-// MARK: Operators
-
-/// Appends a `ConsoleText` to another `ConsoleText`.
-///
-///     let text: ConsoleText = "Hello, " + "world!"
-///
-public func +(lhs: ConsoleText, rhs: ConsoleText) -> ConsoleText {
-    return ConsoleText(fragments: lhs.fragments + rhs.fragments)
+public func + (lhs: ConsoleText, rhs: ConsoleText) -> ConsoleText {
+    ConsoleText(fragments: lhs.fragments + rhs.fragments)
 }
 
-/// Appends a `ConsoleText` to another `ConsoleText` in-place.
-///
-///     var text: ConsoleText = "Hello, "
-///     text += "world!"
-///
-public func +=(lhs: inout ConsoleText, rhs: ConsoleText) {
-    lhs = lhs + rhs
+public func += (lhs: inout ConsoleText, rhs: ConsoleText) {
+    lhs.fragments += rhs.fragments
+}
+
+extension ConsoleText: RandomAccessCollection {
+    public var startIndex: Int { fragments.startIndex }
+
+    public var endIndex: Int { fragments.endIndex }
+
+    public func index(after i: Int) -> Int { i + 1 }
+
+    public subscript(position: Int) -> ConsoleTextFragment { fragments[position] }
+}
+
+extension ConsoleText: CustomStringConvertible {
+    public var description: String {
+        var text = ""
+        for fragment in fragments {
+            text += fragment.string
+        }
+        return text
+    }
+}
+
+extension ConsoleText: ExpressibleByArrayLiteral {
+    public init(arrayLiteral elements: ConsoleTextFragment...) {
+        self.init(fragments: elements)
+    }
 }
 
 extension ConsoleText: ExpressibleByStringInterpolation {
-    public init(stringInterpolation: StringInterpolation) {
-        self.fragments = stringInterpolation.fragments
+    public init(stringLiteral string: String) {
+        self.init(fragments: string.isEmpty ? [] : [ConsoleTextFragment(string: string)])
     }
 
-    public struct StringInterpolation: StringInterpolationProtocol {
-        public var fragments: [ConsoleTextFragment]
+    public init(stringInterpolation: StringInterpolation) {
+        self.init(fragments: stringInterpolation.fragments)
+    }
+}
 
-        public init(literalCapacity: Int, interpolationCount: Int) {
-            self.fragments = []
-            self.fragments.reserveCapacity(literalCapacity)
-        }
+extension String {
+    public func consoleText(_ style: ConsoleStyle = .plain) -> ConsoleText {
+        [ConsoleTextFragment(string: self, style: style)]
+    }
 
-        public mutating func appendLiteral(_ literal: String) {
-            self.fragments.append(.init(string: literal))
-        }
+    public func consoleText(
+        color: ConsoleColor? = nil,
+        background: ConsoleColor? = nil,
+        isBold: Bool = false
+    ) -> ConsoleText {
+        consoleText(ConsoleStyle(color: color, background: background, isBold: isBold))
+    }
+}
 
-        public mutating func appendInterpolation(
-            _ value: String,
-            style: ConsoleStyle = .plain
-        ) {
-            self.fragments.append(.init(string: value, style: style))
+extension ConsoleText {
+    func terminalStylize() -> String {
+        var styled = ""
+        for fragment in fragments {
+            styled += fragment.string.terminalStylize(fragment.style)
         }
-        
-        public mutating func appendInterpolation(
-            _ value: String,
-            color: ConsoleColor?,
-            background: ConsoleColor? = nil,
-            isBold: Bool = false
-        ) {
-            self.fragments.append(.init(string: value, style: .init(
-                color: color,
-                background: background,
-                isBold: isBold
-            )))
+        return styled
+    }
+
+    func lines(width: Int) -> Int {
+        var lines = 0
+        for fragment in fragments {
+            lines -= 1
+            for line in fragment.string.split(separator: "\n", omittingEmptySubsequences: false) {
+                lines += 1
+                let count = line.count
+                if width > 0, count > width {
+                    lines += count / width + 1
+                }
+            }
         }
+        return lines
     }
 }

@@ -1,86 +1,24 @@
 extension Console {
-    /// Prompts the user to choose an item from the supplied array. The chosen item will be returned.
-    ///
-    ///     let color = console.choose("Favorite color?", from: ["Pink", "Blue"])
-    ///     console.output("You chose: " + color.consoleText())
-    ///
-    /// The above code will output:
-    ///
-    ///     Favorite color?
-    ///     1: Pink
-    ///     2: Blue
-    ///     >
-    ///
-    /// Upon answering, the prompt and options will be cleared from the console and only the output will remain:
-    ///
-    ///     You chose: Blue
-    ///
-    /// This method calls `choose(_:from:display:)` using `CustomStringConvertible` to display each element.
-    ///
-    /// - parameters:
-    ///     - prompt: `ConsoleText` prompt to display to the user before listing options.
-    ///     - array: Array of `CustomStringConvertible` items to choose from.
-    /// - returns: Element from `array` that the user chose.
     public func choose<T>(_ prompt: ConsoleText, from array: [T]) -> T
-        where T: CustomStringConvertible
-    {
-        return choose(prompt, from: array, display: { $0.description.consoleText() })
+    where T: CustomStringConvertible {
+        choose(prompt, from: array) { $0.description.consoleText() }
     }
 
-    /// Prompts the user to choose an item from the supplied array. The chosen item will be returned.
-    ///
-    ///     let color = console.choose("Favorite color?", from: ["Pink", "Blue"])
-    ///     console.output("You chose: " + color.consoleText())
-    ///
-    /// The above code will output:
-    ///
-    ///     Favorite color?
-    ///     1: Pink
-    ///     2: Blue
-    ///     >
-    ///
-    /// Upon answering, the prompt and options will be cleared from the console and only the output will remain:
-    ///
-    ///     You chose: Blue
-    ///
-    /// See `choose(_:from:)` which uses `CustomStringConvertible` to display each element.
-    ///
-    /// - parameters:
-    ///     - prompt: `ConsoleText` prompt to display to the user before listing options.
-    ///     - array: Array of `CustomStringConvertible` items to choose from.
-    ///     - display: A closure for converting each element of `array` to a `ConsoleText` for display.
-    /// - returns: Element from `array` that the user chose.
     public func choose<T>(_ prompt: ConsoleText, from array: [T], display: (T) -> ConsoleText) -> T {
         output(prompt)
-        array.enumerated().forEach { idx, item in
-            let offset = idx + 1
-            output("\(offset): ".consoleText(.info), newLine: false)
-            let description = display(item)
-            output(description)
+        for (number, item) in zip(1..., array) {
+            output("\(number): ".consoleText(.info), newLine: false)
+            output(display(item))
         }
 
-        var res: T?
-        while res == nil {
+        while true {
             output("> ".consoleText(.info), newLine: false)
-            let raw = input()
-            guard let idx = Int(raw), (1...array.count).contains(idx) else {
-                // .count is implicitly offset, no need to adjust
+            guard let number = Int(input()), (1...array.count).contains(number) else {
                 clear(.line)
                 continue
             }
-
-            // undo previous offset back to 0 indexing
-            let offset = idx - 1
-            res = array[offset]
+            clear(lines: array.count + 2)
+            return array[number - 1]
         }
-
-        // + 1 for > input line
-        // + 1 for title line
-        let lines = array.count + 2
-        for _ in 1...lines {
-            clear(.line)
-        }
-
-        return res!
     }
 }

@@ -1,13 +1,62 @@
-<p align="center">
-<img src="https://design.vapor.codes/images/vapor-consolekit.svg" height="96" alt="ConsoleKit">
-<br>
-<br>
-<a href="https://docs.vapor.codes/4.0/"><img src="https://design.vapor.codes/images/readthedocs.svg" alt="Documentation"></a>
-<a href="https://discord.gg/vapor"><img src="https://design.vapor.codes/images/discordchat.svg" alt="Team Chat"></a>
-<a href="LICENSE"><img src="https://design.vapor.codes/images/mitlicense.svg" alt="MIT License"></a>
-<a href="https://github.com/vapor/console-kit/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/vapor/console-kit/test.yml?event=push&style=plastic&logo=github&label=tests&logoColor=ccc" alt="Continuous Integration"></a>
-<a href="https://codecov.io/gh/vapor/console-kit"><img src="https://img.shields.io/codecov/c/gh/vapor/console-kit?style=plastic&logo=codecov&label=codecov" alt="Code Coverage"></a>
-<a href="https://swift.org"><img src="https://design.vapor.codes/images/swift61up.svg" alt="Swift 6.1+"></a>
-</p>
-<br>
-Utilities for interacting with a terminal and the commandline in a Swift application.
+# vapor-console-kit
+
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+
+A fork of `vapor/console-kit`. Not affiliated with `vapor`.
+
+The API of Vapor's [console-kit](https://github.com/vapor/console-kit) 4.16.2, the version that Vapor 4 uses, over rule.codes' [console](https://github.com/rule-codes/console).
+
+Code that is written against console-kit builds against this package when its manifest changes the lines below. The modules are still `ConsoleKit`, `ConsoleKitTerminal` and `ConsoleKitCommands`, and console-kit's own tests pass against it, unchanged. Vapor 5 takes console-kit 5, which has another API: this fork does not replace that.
+
+| console-kit's name | What gives it here |
+|---|---|
+| `ConsoleStyle` and `ConsoleColor` in a terminal, `Terminal.clear` | `Console.Style` of rule.codes' console and the control sequences of [ecma-48](https://github.com/rule-codes/ecma-48) |
+| `Terminal.size`, `supportsANSICommands` on Linux, flushing and standard error | rule.codes' console, [terminal](https://github.com/rule-codes/terminal) and [kernel](https://github.com/rule-codes/kernel), without calls to the C library |
+| `Argument`, `Option`, `Flag`, `ActivityIndicator` and `Terminal.userInfo`, which any thread may use | `Lock` of rule.codes' [lock](https://github.com/rule-codes/lock). console-kit takes swift-nio for this, which is no longer needed |
+| The suggestions for an unknown command | the edit distance of rule.codes' [cardinal](https://github.com/rule-codes/cardinal) |
+| `ConsoleLogger` and its fragments | console-kit's rules, over the fork of [swift-log](https://github.com/rule-forks/apple-swift-log) |
+| How arguments are read, the help text and the completion scripts | console-kit's rules, written again: `--name=value` and joined short flags are refused, values are taken in the order of the signature, and a completion action is shell code. rule.codes' [command](https://github.com/rule-codes/command) reads another grammar, which console-kit's tests forbid |
+| `ask`, `confirm`, `choose` and the activity bars | console-kit's rules: they work on any type that conforms to `Console`, where rule.codes' questions and progress write to a terminal themselves |
+| A hidden answer | on Apple's platforms the system's `readpassphrase`, on Linux console-kit's own reader of `/dev/tty` |
+
+```swift
+// Vapor's package
+.package(url: "https://github.com/vapor/console-kit.git", from: "4.16.2")
+.product(name: "ConsoleKit", package: "console-kit")
+
+// This fork
+.package(url: "https://github.com/rule-forks/vapor-console-kit", branch: "main")
+.product(name: "ConsoleKit", package: "vapor-console-kit")
+```
+
+A target that also names swift-log takes the fork of it that this package takes:
+
+```swift
+// Apple's package
+.package(url: "https://github.com/apple/swift-log.git", from: "1.11.0")
+.product(name: "Logging", package: "swift-log")
+
+// Its fork
+.package(url: "https://github.com/rule-forks/apple-swift-log", branch: "main")
+.product(name: "Logging", package: "apple-swift-log")
+```
+
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
+
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
+
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it.
+
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27, and not for Windows, Android, Musl or WebAssembly, which console-kit has code for. No rule.codes package depends on this one.
+
+`rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`: command lines, signatures, help, completion scripts, styled text, questions, activity bars and log lines. The one difference it finds is listed below. console-kit's three example programs are not here; they are no part of its products.
+
+## What differs from console-kit 4.16.2
+
+- input `a combining mark on a quote or bracket in a completion script`: in a help text, a quote or bracket that carries a combining mark is escaped here as every other one is. console-kit leaves it as it is, and a shell reads that quote as the end of the text.
+
+## License
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code that comes from console-kit are Qutheory, LLC's, under the MIT licence in `LICENSE-MIT`.

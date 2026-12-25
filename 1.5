@@ -1,0 +1,135 @@
+function _vapor() { 
+    local cur prev
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+    COMPREPLY=()
+    if [[ "$COMP_CWORD" -ne 1 ]]; then
+        case $prev in
+            --help|-h) ;;
+        esac
+    fi
+    if [[ "$COMP_CWORD" -ne 1 ]]; then
+        case ${COMP_WORDS[1]} in
+            autocomplete)
+                _vapor_autocomplete
+                return
+                ;;
+            serve)
+                _vapor_serve
+                return
+                ;;
+            sub)
+                _vapor_sub
+                return
+                ;;
+            test)
+                _vapor_test
+                return
+                ;;
+        esac
+    fi
+    COMPREPLY=( $(compgen -W "--help -h autocomplete serve sub test" -- "$cur") )
+}
+
+function _vapor_autocomplete() { 
+    if [[ "$COMP_CWORD" -ne 2 ]]; then
+        case $prev in
+            --help|-h) ;;
+            --output|-o)
+                if declare -F _filedir >/dev/null; then _filedir; else COMPREPLY+=( $(compgen -f -- "$cur") ); fi
+                return
+                ;;
+            --quiet|-q) ;;
+            --shell|-s)
+                COMPREPLY+=( $(compgen -W "bash zsh" -- "$cur") )
+                return
+                ;;
+        esac
+    fi
+    COMPREPLY=( $(compgen -W "--help -h --output -o --quiet -q --shell -s" -- "$cur") )
+}
+
+function _vapor_serve() { 
+    if [[ "$COMP_CWORD" -ne 2 ]]; then
+        case $prev in
+            --help|-h) ;;
+            --output|-é)
+                compgen
+                return
+                ;;
+            --x_y|-é)
+                COMPREPLY+=( $(compgen -W "bash zsh" -- "$cur") )
+                return
+                ;;
+            --yes|-é)
+                if declare -F _filedir >/dev/null; then _filedir '@(txt|md)'; else COMPREPLY+=( $(compgen -f -X '!*.txt' -- "$cur"); $(compgen -f -X '!*.md' -- "$cur") ); fi
+                return
+                ;;
+            --é) return ;;
+        esac
+    fi
+    COMPREPLY=( $(compgen -W "--help -h --output -é --x_y -é --yes -é --é" -- "$cur") )
+}
+
+function _vapor_sub() { 
+    if [[ "$COMP_CWORD" -ne 2 ]]; then
+        case $prev in
+            --help|-h) ;;
+        esac
+    fi
+    if [[ "$COMP_CWORD" -ne 2 ]]; then
+        case ${COMP_WORDS[2]} in
+            test)
+                _vapor_sub_test
+                return
+                ;;
+        esac
+    fi
+    COMPREPLY=( $(compgen -W "--help -h test" -- "$cur") )
+}
+
+function _vapor_sub_test() { 
+    if [[ "$COMP_CWORD" -ne 3 ]]; then
+        case $prev in
+            --help|-h) ;;
+            --output|-é)
+                compgen
+                return
+                ;;
+            --x_y|-é)
+                COMPREPLY+=( $(compgen -W "bash zsh" -- "$cur") )
+                return
+                ;;
+            --yes|-é)
+                if declare -F _filedir >/dev/null; then _filedir '@(txt|md)'; else COMPREPLY+=( $(compgen -f -X '!*.txt' -- "$cur"); $(compgen -f -X '!*.md' -- "$cur") ); fi
+                return
+                ;;
+            --é) return ;;
+        esac
+    fi
+    COMPREPLY=( $(compgen -W "--help -h --output -é --x_y -é --yes -é --é" -- "$cur") )
+}
+
+function _vapor_test() { 
+    if [[ "$COMP_CWORD" -ne 2 ]]; then
+        case $prev in
+            --help|-h) ;;
+            --output|-é)
+                compgen
+                return
+                ;;
+            --x_y|-é)
+                COMPREPLY+=( $(compgen -W "bash zsh" -- "$cur") )
+                return
+                ;;
+            --yes|-é)
+                if declare -F _filedir >/dev/null; then _filedir '@(txt|md)'; else COMPREPLY+=( $(compgen -f -X '!*.txt' -- "$cur"); $(compgen -f -X '!*.md' -- "$cur") ); fi
+                return
+                ;;
+            --é) return ;;
+        esac
+    fi
+    COMPREPLY=( $(compgen -W "--help -h --output -é --x_y -é --yes -é --é" -- "$cur") )
+}
+
+complete -F _vapor vapor

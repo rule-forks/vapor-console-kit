@@ -1,2 +1,2 @@
-@_exported import ConsoleKitCommands
-@_exported import ConsoleKitTerminal
+@_exported public import ConsoleKitCommands
+@_exported public import ConsoleKitTerminal

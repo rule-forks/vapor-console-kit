@@ -1,13 +1,15 @@
-// swift-tools-version:6.1
+// swift-tools-version: 6.4
+
 import PackageDescription
 
 let package = Package(
-    name: "console-kit",
+    name: "vapor-console-kit",
     platforms: [
-        .macOS(.v10_15),
-        .iOS(.v13),
-        .watchOS(.v6),
-        .tvOS(.v13),
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
     ],
     products: [
         .library(name: "ConsoleKit", targets: ["ConsoleKit"]),
@@ -15,8 +17,14 @@ let package = Package(
         .library(name: "ConsoleKitCommands", targets: ["ConsoleKitCommands"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-log.git", from: "1.11.0"),
-        .package(url: "https://github.com/apple/swift-nio.git", from: "2.97.0"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/console", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ecma-48", branch: "main"),
+        .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: ["Terminal"]),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+        .package(url: "https://github.com/rule-codes/terminal", branch: "main"),
+        .package(url: "https://github.com/rule-forks/apple-swift-log", branch: "main"),
+        .package(url: "https://github.com/rule-forks/apple-swift-nio", branch: "main"),
     ],
     targets: [
         .target(
@@ -24,67 +32,76 @@ let package = Package(
             dependencies: [
                 .target(name: "ConsoleKitCommands"),
                 .target(name: "ConsoleKitTerminal"),
-            ],
-            swiftSettings: swiftSettings
+            ]
         ),
         .target(
             name: "ConsoleKitCommands",
             dependencies: [
-                .product(name: "Logging", package: "swift-log"),
-                .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
                 .target(name: "ConsoleKitTerminal"),
-            ],
-            swiftSettings: swiftSettings
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Lock", package: "lock"),
+            ]
         ),
         .target(
             name: "ConsoleKitTerminal",
             dependencies: [
-                .product(name: "Logging", package: "swift-log"),
-                .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
-            ],
-            swiftSettings: swiftSettings
+                .product(name: "Console", package: "console"),
+                .product(name: "ECMA 48", package: "ecma-48"),
+                .product(name: "Kernel Terminal", package: "kernel"),
+                .product(name: "Lock", package: "lock"),
+                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "Terminal", package: "terminal"),
+            ]
         ),
         .testTarget(
             name: "ConsoleKitTests",
-            dependencies: [.target(name: "ConsoleKit")],
-            swiftSettings: swiftSettings
+            dependencies: [
+                .target(name: "ConsoleKit"),
+                .target(name: "ConsoleKitCommands"),
+                .target(name: "ConsoleKitTerminal"),
+                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
+            ]
         ),
         .testTarget(
             name: "AsyncConsoleKitTests",
-            dependencies: [.target(name: "ConsoleKit")],
-            swiftSettings: swiftSettings
+            dependencies: [
+                .target(name: "ConsoleKit"),
+                .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
+            ]
         ),
         .testTarget(
             name: "ConsoleKitPerformanceTests",
-            dependencies: [.target(name: "ConsoleKit")],
-            swiftSettings: swiftSettings
-        ),
-        .executableTarget(
-            name: "ConsoleKitExample",
-            dependencies: [.target(name: "ConsoleKit")],
-            swiftSettings: swiftSettings
-        ),
-        .executableTarget(
-            name: "ConsoleKitAsyncExample",
-            dependencies: [.target(name: "ConsoleKit")],
-            swiftSettings: swiftSettings
-        ),
-        .executableTarget(
-            name: "ConsoleLoggerExample",
             dependencies: [
                 .target(name: "ConsoleKit"),
-                .product(name: "Logging", package: "swift-log"),
-            ],
-            swiftSettings: swiftSettings
+                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
+            ]
         ),
-    ]
+    ],
+    swiftLanguageModes: [.v6]
 )
 
-var swiftSettings: [SwiftSetting] { [
-    .enableUpcomingFeature("ExistentialAny"),
-    //.enableUpcomingFeature("InternalImportsByDefault"),
-    .enableUpcomingFeature("MemberImportVisibility"),
-    .enableUpcomingFeature("InferIsolatedConformances"),
-    //.enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-    .enableUpcomingFeature("ImmutableWeakCaptures"),
-] }
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}
+
+for target in package.targets where target.type == .test {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableUpcomingFeature("ImmutableWeakCaptures"),
+        ]
+}
