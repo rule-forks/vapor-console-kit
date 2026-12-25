@@ -58,6 +58,8 @@ swift package config set-mirror --original https://github.com/apple/swift-log.gi
 
 An app of Vapor 4.122.4 with a command of its own proved these lines on Linux with Swift 6.4.4 on 25 December 2026: it builds, runs its command and serves.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27, and not for Windows, Android, Musl or WebAssembly, which console-kit has code for. No rule.codes package depends on this one.
 
 `rule codes fork input` gives both packages the same input, made from a seed by `Tests/Same Input`: command lines, signatures, help, completion scripts, styled text, questions, activity bars and log lines. The one difference it finds is listed below. console-kit's three example programs are not here; they are no part of its products.
