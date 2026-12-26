@@ -7,8 +7,7 @@ public final class ActivityIndicator<A>: Sendable where A: ActivityIndicatorType
 
     private let console: any Console
 
-    // SAFETY: never set again, and a dispatch source takes calls from every thread.
-    nonisolated(unsafe) private let timer: any DispatchSourceTimer
+    private let timer: Timer
 
     private let stopGroup: DispatchGroup
 
@@ -16,9 +15,9 @@ public final class ActivityIndicator<A>: Sendable where A: ActivityIndicatorType
         self.current = Lock(activity)
         self.console = console
         let queue = DispatchQueue(label: "codes.vapor.consolekit.activityindicator", target: targetQueue)
-        unsafe self.timer = DispatchSource.makeTimerSource(flags: [], queue: queue)
+        self.timer = Timer(source: DispatchSource.makeTimerSource(flags: [], queue: queue))
         self.stopGroup = DispatchGroup()
-        unsafe timer.activate()
+        timer.source.activate()
     }
 }
 
@@ -34,9 +33,9 @@ extension ActivityIndicator {
             return
         }
 
-        unsafe timer.schedule(deadline: .now(), repeating: .milliseconds(refreshRate), leeway: .milliseconds(10))
+        timer.source.schedule(deadline: .now(), repeating: .milliseconds(refreshRate), leeway: .milliseconds(10))
         var tick: UInt = 0
-        unsafe timer.setEventHandler { [unowned self] in
+        timer.source.setEventHandler { [unowned self] in
             if tick > 0 {
                 console.popEphemeral()
             }
@@ -45,7 +44,7 @@ extension ActivityIndicator {
             activity.outputActivityIndicator(to: console, state: .active(tick: tick))
         }
         stopGroup.enter()
-        unsafe timer.setCancelHandler { [unowned self] in
+        timer.source.setCancelHandler { [unowned self] in
             if tick > 0 {
                 console.popEphemeral()
             }
@@ -64,9 +63,14 @@ extension ActivityIndicator {
     }
 
     private func stop() {
-        unsafe timer.cancel()
+        timer.source.cancel()
         stopGroup.wait()
-        unsafe timer.setEventHandler {}
-        unsafe timer.setCancelHandler {}
+        timer.source.setEventHandler {}
+        timer.source.setCancelHandler {}
     }
+}
+
+// SAFETY: never set again, and a dispatch source takes calls from every thread; Dispatch says so on Apple platforms alone.
+private struct Timer: @unchecked Sendable {
+    let source: any DispatchSourceTimer
 }
