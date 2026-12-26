@@ -24,7 +24,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/terminal", branch: "main"),
         .package(url: "https://github.com/rule-forks/swift-log", branch: "main"),
-        .package(url: "https://github.com/rule-forks/apple-swift-nio", branch: "main"),
+        .package(url: "https://github.com/rule-forks/swift-nio", branch: "main"),
     ],
     targets: [
         .target(
@@ -60,14 +60,14 @@ let package = Package(
                 .target(name: "ConsoleKitCommands"),
                 .target(name: "ConsoleKitTerminal"),
                 .product(name: "Logging", package: "swift-log"),
-                .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
+                .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
             ]
         ),
         .testTarget(
             name: "AsyncConsoleKitTests",
             dependencies: [
                 .target(name: "ConsoleKit"),
-                .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
+                .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
             ]
         ),
         .testTarget(
@@ -75,7 +75,7 @@ let package = Package(
             dependencies: [
                 .target(name: "ConsoleKit"),
                 .product(name: "Logging", package: "swift-log"),
-                .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
+                .product(name: "NIOConcurrencyHelpers", package: "swift-nio"),
             ]
         ),
     ],
