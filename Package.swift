@@ -23,7 +23,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: ["Terminal"]),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/terminal", branch: "main"),
-        .package(url: "https://github.com/rule-forks/apple-swift-log", branch: "main"),
+        .package(url: "https://github.com/rule-forks/swift-log", branch: "main"),
         .package(url: "https://github.com/rule-forks/apple-swift-nio", branch: "main"),
     ],
     targets: [
@@ -49,7 +49,7 @@ let package = Package(
                 .product(name: "ECMA 48", package: "ecma-48"),
                 .product(name: "Kernel Terminal", package: "kernel"),
                 .product(name: "Lock", package: "lock"),
-                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "Logging", package: "swift-log"),
                 .product(name: "Terminal", package: "terminal"),
             ]
         ),
@@ -59,7 +59,7 @@ let package = Package(
                 .target(name: "ConsoleKit"),
                 .target(name: "ConsoleKitCommands"),
                 .target(name: "ConsoleKitTerminal"),
-                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "Logging", package: "swift-log"),
                 .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
             ]
         ),
@@ -74,7 +74,7 @@ let package = Package(
             name: "ConsoleKitPerformanceTests",
             dependencies: [
                 .target(name: "ConsoleKit"),
-                .product(name: "Logging", package: "apple-swift-log"),
+                .product(name: "Logging", package: "swift-log"),
                 .product(name: "NIOConcurrencyHelpers", package: "apple-swift-nio"),
             ]
         ),

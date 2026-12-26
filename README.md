@@ -14,7 +14,7 @@ Code that is written against console-kit builds against this package when its ma
 | `Terminal.size`, `supportsANSICommands` on Linux, flushing and standard error | rule.codes' console, [terminal](https://github.com/rule-codes/terminal) and [kernel](https://github.com/rule-codes/kernel), without calls to the C library |
 | `Argument`, `Option`, `Flag`, `ActivityIndicator` and `Terminal.userInfo`, which any thread may use | `Lock` of rule.codes' [lock](https://github.com/rule-codes/lock). console-kit takes swift-nio for this, which is no longer needed |
 | The suggestions for an unknown command | the edit distance of rule.codes' [cardinal](https://github.com/rule-codes/cardinal) |
-| `ConsoleLogger` and its fragments | console-kit's rules, over the fork of [swift-log](https://github.com/rule-forks/apple-swift-log) |
+| `ConsoleLogger` and its fragments | console-kit's rules, over the fork of [swift-log](https://github.com/rule-forks/swift-log) |
 | How arguments are read, the help text and the completion scripts | console-kit's rules, written again: `--name=value` and joined short flags are refused, values are taken in the order of the signature, and a completion action is shell code. rule.codes' [command](https://github.com/rule-codes/command) reads another grammar, which console-kit's tests forbid |
 | `ask`, `confirm`, `choose` and the activity bars | console-kit's rules: they work on any type that conforms to `Console`, where rule.codes' questions and progress write to a terminal themselves |
 | A hidden answer | on Apple's platforms the system's `readpassphrase`, on Linux console-kit's own reader of `/dev/tty` |
@@ -37,8 +37,8 @@ A target that also names swift-log takes the fork of it that this package takes:
 .product(name: "Logging", package: "swift-log")
 
 // Its fork
-.package(url: "https://github.com/rule-forks/apple-swift-log", branch: "main")
-.product(name: "Logging", package: "apple-swift-log")
+.package(url: "https://github.com/rule-forks/swift-log", branch: "main")
+.product(name: "Logging", package: "swift-log")
 ```
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
@@ -52,8 +52,8 @@ SwiftPM names a package by the last part of its URL, so the `package:` name chan
 ```sh
 swift package config set-mirror --original https://github.com/vapor/console-kit --mirror https://github.com/rule-forks/vapor-console-kit
 swift package config set-mirror --original https://github.com/vapor/console-kit.git --mirror https://github.com/rule-forks/vapor-console-kit
-swift package config set-mirror --original https://github.com/apple/swift-log --mirror https://github.com/rule-forks/apple-swift-log
-swift package config set-mirror --original https://github.com/apple/swift-log.git --mirror https://github.com/rule-forks/apple-swift-log
+swift package config set-mirror --original https://github.com/apple/swift-log --mirror https://github.com/rule-forks/swift-log
+swift package config set-mirror --original https://github.com/apple/swift-log.git --mirror https://github.com/rule-forks/swift-log
 ```
 
 An app of Vapor 4.122.4 with a command of its own proved these lines on Linux with Swift 6.4.4 on 25 December 2026: it builds, runs its command and serves.
