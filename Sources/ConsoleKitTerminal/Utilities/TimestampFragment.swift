@@ -16,7 +16,11 @@ extension TimestampFragment {
 
     private var timestamp: String {
         withUnsafeTemporaryAllocation(of: CChar.self, capacity: 255) { buffer in
-            var now = unsafe source.now()
+            #if os(Windows)
+                var now = source.now()
+            #else
+                var now = unsafe source.now()
+            #endif
             guard let start = buffer.baseAddress,
                 unsafe strftime(start, buffer.count, "%Y-%m-%dT%H:%M:%S%z", &now) > 0
             else { return "<unknown>" }

@@ -16,6 +16,8 @@ public protocol Console: AnyObject, Sendable {
 
 #if canImport(Darwin)
     import Darwin
+#elseif os(Windows)
+    import CRT
 #else
     import Kernel_Terminal
     import Terminal
@@ -26,6 +28,8 @@ extension Console {
         #if canImport(Darwin)
             guard let name = unsafe getenv("TERM") else { return true }
             return unsafe !String(cString: name).hasPrefix("dumb")
+        #elseif os(Windows)
+            return unsafe _isatty(_fileno(stdout)) > 0
         #else
             return Terminal::Terminal.Stream.stdout.interactive()
         #endif

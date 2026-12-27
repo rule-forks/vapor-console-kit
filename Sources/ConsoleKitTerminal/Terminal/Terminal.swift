@@ -1,8 +1,13 @@
 import Console
 import ECMA_48
-import Kernel_Terminal
 import Lock
-import Terminal
+
+#if os(Windows)
+    import WinSDK
+#else
+    import Kernel_Terminal
+    import Terminal
+#endif
 
 public final class Terminal: Console, Sendable {
     // SAFETY: `Console` asks for a property that any thread reads and sets without waiting.
@@ -20,12 +25,18 @@ extension Terminal {
     }
 
     public var size: (width: Int, height: Int) {
-        do throws(Terminal::Terminal.Error) {
-            let size = try Terminal::Terminal.Size.query(stream: .stdout)
-            return (Int(size.columns), Int(size.rows))
-        } catch {
-            return (0, 0)
-        }
+        #if os(Windows)
+            var info = CONSOLE_SCREEN_BUFFER_INFO()
+            unsafe GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info)
+            return (Int(info.dwSize.X), Int(info.dwSize.Y))
+        #else
+            do throws(Terminal::Terminal.Error) {
+                let size = try Terminal::Terminal.Size.query(stream: .stdout)
+                return (Int(size.columns), Int(size.rows))
+            } catch {
+                return (0, 0)
+            }
+        #endif
     }
 
     public func clear(_ type: ConsoleClear) {
