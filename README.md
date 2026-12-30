@@ -1,8 +1,8 @@
 # vapor-console-kit
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [vapor/console-kit](https://github.com/vapor/console-kit) 4.16.2: its API over rule.codes' packages. Not affiliated with vapor.
 
-A fork of `vapor/console-kit`. Not affiliated with `vapor`.
+The original is the work of vapor, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of Vapor's [console-kit](https://github.com/vapor/console-kit) 4.16.2, the version that Vapor 4 uses, over rule.codes' [console](https://github.com/rule-codes/console).
 
@@ -68,6 +68,11 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 - input `a combining mark on a quote or bracket in a completion script`: in a help text, a quote or bracket that carries a combining mark is escaped here as every other one is. console-kit leaves it as it is, and a shell reads that quote as the end of the text.
 
+## Notice
+
+The names, the tests and the code that comes from console-kit are Qutheory, LLC's, under the MIT licence in `LICENSE-MIT`.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code that comes from console-kit are Qutheory, LLC's, under the MIT licence in `LICENSE-MIT`.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
